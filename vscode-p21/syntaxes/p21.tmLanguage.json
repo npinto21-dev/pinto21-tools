@@ -1,0 +1,132 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Pinto21",
+  "scopeName": "source.p21",
+  "patterns": [
+    { "include": "#comment" },
+    { "include": "#annotation" },
+    { "include": "#use" },
+    { "include": "#package" },
+    { "include": "#func-decl" },
+    { "include": "#type-decl" },
+    { "include": "#print" },
+    { "include": "#string" },
+    { "include": "#number" },
+    { "include": "#cast" },
+    { "include": "#keyword" },
+    { "include": "#type" },
+    { "include": "#constant" },
+    { "include": "#builtin" },
+    { "include": "#call" },
+    { "include": "#operator" }
+  ],
+  "repository": {
+    "comment": { "name": "comment.line.double-slash.p21", "match": "//.*$" },
+    "annotation": {
+      "match": "(@)([A-Za-z_][A-Za-z0-9_.]*)(?=\\s*\\()|(@)(serialize|deprecated|json|db\\.[A-Za-z_]+)\\b",
+      "captures": {
+        "1": { "name": "punctuation.definition.annotation.p21" },
+        "2": { "name": "storage.type.annotation.p21" },
+        "3": { "name": "punctuation.definition.annotation.p21" },
+        "4": { "name": "storage.type.annotation.p21" }
+      }
+    },
+    "use": {
+      "match": "\\b(use)\\s+(p21@[A-Za-z0-9_.\\-/]+(?:@[A-Za-z0-9_.\\-]+)?|p21l?\\.[A-Za-z0-9_.]+(?:@[0-9.]+)?)(?:\\s+(as)\\s+([A-Za-z_][A-Za-z0-9_]*))?",
+      "captures": {
+        "1": { "name": "keyword.control.import.p21" },
+        "2": { "name": "entity.name.namespace.p21" },
+        "3": { "name": "keyword.control.import.p21" },
+        "4": { "name": "entity.name.namespace.p21" }
+      }
+    },
+    "package": {
+      "match": "\\b(package)\\s+([A-Za-z_][A-Za-z0-9_.]*)(?:(@)([0-9.]+))?",
+      "captures": {
+        "1": { "name": "keyword.other.package.p21" },
+        "2": { "name": "entity.name.namespace.p21" },
+        "4": { "name": "constant.numeric.version.p21" }
+      }
+    },
+    "func-decl": {
+      "match": "\\b(func)\\s*(\\([^)]*\\))?\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*(?=\\()",
+      "captures": {
+        "1": { "name": "storage.type.function.p21" },
+        "2": { "patterns": [{ "include": "#type" }, { "include": "#operator" }] },
+        "3": { "name": "entity.name.function.p21" }
+      }
+    },
+    "type-decl": {
+      "match": "\\b(type|interface)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "captures": {
+        "1": { "name": "storage.type.p21" },
+        "2": { "name": "entity.name.type.p21" }
+      }
+    },
+    "print": {
+      "match": "^\\s*(@!?)(?=\\s|\"|'|\\$|[A-Za-z_(0-9]|\\\\|$)",
+      "captures": { "1": { "name": "keyword.other.print.p21" } }
+    },
+    "string": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.p21",
+          "begin": "\\$?\"",
+          "end": "\"",
+          "patterns": [{ "include": "#escape" }, { "include": "#interp" }]
+        },
+        {
+          "name": "string.quoted.single.p21",
+          "begin": "\\$?'",
+          "end": "'",
+          "patterns": [{ "include": "#escape" }, { "include": "#interp" }]
+        }
+      ]
+    },
+    "escape": { "name": "constant.character.escape.p21", "match": "\\\\(?:[ntr0\\\\\"']|x[0-9A-Fa-f]{2}|u\\{[0-9A-Fa-f]+\\})" },
+    "interp": { "name": "variable.other.interpolated.p21", "match": "%(?:[0-9]+|[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*)" },
+    "number": {
+      "patterns": [
+        { "name": "constant.numeric.hex.p21", "match": "\\b0[xX][0-9A-Fa-f_]+\\b" },
+        { "name": "constant.numeric.binary.p21", "match": "\\b0[bB][01_]+\\b" },
+        { "name": "constant.numeric.octal.p21", "match": "\\b0[oO][0-7_]+\\b" },
+        { "name": "constant.numeric.decimal.p21", "match": "\\b[0-9][0-9_]*(?:\\.[0-9_]+)?(?:[eE][+-]?[0-9]+)?[fFmM]?\\b" }
+      ]
+    },
+    "cast": {
+      "match": "(#)(\\*?[A-Za-z_][A-Za-z0-9_.]*(?:\\[\\])*)",
+      "captures": { "1": { "name": "keyword.operator.cast.p21" }, "2": { "name": "entity.name.type.p21" } }
+    },
+    "keyword": {
+      "patterns": [
+        { "name": "keyword.control.p21", "match": "\\b(if|else|for|while|switch|case|break|continue|return|defer|in|is|as)\\b" },
+        { "name": "keyword.operator.word.p21", "match": "\\b(and|or|not)\\b" },
+        { "name": "storage.type.p21", "match": "\\b(func|type|interface|const|extern|from|schema)\\b" },
+        { "name": "keyword.other.p21", "match": "\\b(use|package)\\b" }
+      ]
+    },
+    "type": {
+      "patterns": [
+        {
+          "name": "support.type.primitive.p21",
+          "match": "\\b(bool|int|uint|isize|usize|byte|i8|i16|i32|i64|u8|u16|u32|u64|f32|f64|float|double|string|decimal|void|Error|map|task)\\b"
+        },
+        { "name": "entity.name.type.p21", "match": "(?<=:\\s{0,4}\\*?)[A-Z][A-Za-z0-9_]*" },
+        { "name": "entity.name.type.p21", "match": "\\b[A-Z][A-Za-z0-9_]*(?=\\s*\\{)" }
+      ]
+    },
+    "constant": { "name": "constant.language.p21", "match": "\\b(true|false|null)\\b" },
+    "builtin": {
+      "name": "support.function.builtin.p21",
+      "match": "\\b(len|push|pop|make|new|alloc|free|sizeof|delete|has|keys|values|typeof|error|panic|exit|fromObject|metaof|callback|freeCallback|spawn|await|awaitAny)\\b(?=\\s*\\()"
+    },
+    "call": { "name": "entity.name.function.call.p21", "match": "\\b[A-Za-z_][A-Za-z0-9_]*(?=\\s*\\()" },
+    "operator": {
+      "patterns": [
+        { "name": "keyword.operator.assignment.p21", "match": ":=|\\+=|-=|\\*=|/=|%=|&=|\\|=|\\^=|<<=|>>=|=(?!=)" },
+        { "name": "keyword.operator.comparison.p21", "match": "==|!=|<=|>=|<|>" },
+        { "name": "keyword.operator.arithmetic.p21", "match": "\\+\\+|--|[+\\-*/%&|^~]|<<|>>" }
+      ]
+    }
+  }
+}

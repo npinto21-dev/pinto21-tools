@@ -1,0 +1,115 @@
+{
+  "name": "p21",
+  "displayName": "Pinto21",
+  "description": "Pinto21 (.p21): syntax highlighting and the p21c language server (errors, hover, definitions, completion)",
+  "version": "0.5.1",
+  "publisher": "pinto21",
+  "license": "MIT",
+  "icon": "icons/logo.png",
+  "engines": {
+    "vscode": "^1.82.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onLanguage:p21"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "p21",
+        "aliases": [
+          "Pinto21",
+          "p21"
+        ],
+        "extensions": [
+          ".p21",
+          ".p21x"
+        ],
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./icons/p21.svg",
+          "dark": "./icons/p21.svg"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "p21",
+        "scopeName": "source.p21",
+        "path": "./syntaxes/p21.tmLanguage.json"
+      }
+    ],
+    "configuration": {
+      "title": "Pinto21",
+      "properties": {
+        "p21.compilerPath": {
+          "type": "string",
+          "default": "p21c",
+          "description": "Path of p21c, used for the language server and to run files."
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "p21.runFile",
+        "title": "Pinto21: Run File",
+        "icon": "$(play)"
+      },
+      {
+        "command": "p21.restartServer",
+        "title": "Pinto21: Restart Language Server"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "p21.runFile",
+          "when": "editorLangId == p21",
+          "group": "navigation"
+        }
+      ]
+    },
+    "semanticTokenModifiers": [
+      {
+        "id": "package",
+        "description": "Declared at the top of a package, visible in all its files"
+      }
+    ],
+    "semanticTokenScopes": [
+      {
+        "language": "p21",
+        "scopes": {
+          "variable.package.readonly": [
+            "variable.other.constant"
+          ],
+          "variable.package": [
+            "variable.language"
+          ]
+        }
+      }
+    ],
+    "configurationDefaults": {
+      "[p21]": {
+        "editor.semanticHighlighting.enabled": true
+      },
+      "editor.semanticTokenColorCustomizations": {
+        "rules": {
+          "variable.package:p21": {
+            "italic": true,
+            "bold": true
+          },
+          "variable.package.readonly:p21": {
+            "italic": true,
+            "bold": false
+          }
+        }
+      }
+    }
+  },
+  "dependencies": {
+    "vscode-languageclient": "9.0.1"
+  }
+}
