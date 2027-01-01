@@ -5,7 +5,7 @@ language.
 
 | Folder | What it is | For whom |
 |---|---|---|
-| [`vscode-p21`](vscode-p21/README.md) | the VS Code extension: highlighting, language server and a button to run the file | who writes Pinto21 in VS Code |
+| [`vscode-p21`](vscode-p21/README.md) | the VS Code extension: highlighting, language server, debugger and a button to run the file | who writes Pinto21 in VS Code |
 | [`editors`](editors/README.md) | settings for Neovim, Helix and Zed | who uses one of these editors |
 | [`tables`](tables/README.md) | two scripts that write tables of the runtime | who changes the runtime |
 

@@ -1,8 +1,8 @@
 {
   "name": "p21",
   "displayName": "Pinto21",
-  "description": "Pinto21 (.p21): syntax highlighting and the p21c language server (errors, hover, definitions, completion)",
-  "version": "0.5.1",
+  "description": "Pinto21 (.p21): syntax highlighting, the p21c language server (errors, hover, definitions, completion) and a debugger",
+  "version": "0.6.0",
   "publisher": "pinto21",
   "license": "MIT",
   "icon": "icons/logo.png",
@@ -10,11 +10,14 @@
     "vscode": "^1.82.0"
   },
   "categories": [
-    "Programming Languages"
+    "Programming Languages",
+    "Debuggers"
   ],
   "main": "./extension.js",
   "activationEvents": [
-    "onLanguage:p21"
+    "onLanguage:p21",
+    "onDebugResolve:p21",
+    "onDebugDynamicConfigurations:p21"
   ],
   "contributes": {
     "languages": [
@@ -48,7 +51,7 @@
         "p21.compilerPath": {
           "type": "string",
           "default": "p21c",
-          "description": "Path of p21c, used for the language server and to run files."
+          "description": "Path of p21c, used for the language server, the debugger and to run files."
         }
       }
     },
@@ -59,16 +62,26 @@
         "icon": "$(play)"
       },
       {
+        "command": "p21.debugFile",
+        "title": "Pinto21: Debug File",
+        "icon": "$(debug-alt)"
+      },
+      {
         "command": "p21.restartServer",
         "title": "Pinto21: Restart Language Server"
       }
     ],
     "menus": {
-      "editor/title": [
+      "editor/title/run": [
         {
           "command": "p21.runFile",
           "when": "editorLangId == p21",
-          "group": "navigation"
+          "group": "navigation@1"
+        },
+        {
+          "command": "p21.debugFile",
+          "when": "editorLangId == p21",
+          "group": "navigation@2"
         }
       ]
     },
@@ -107,7 +120,84 @@
           }
         }
       }
-    }
+    },
+    "breakpoints": [
+      {
+        "language": "p21"
+      }
+    ],
+    "debuggers": [
+      {
+        "type": "p21",
+        "label": "Pinto21",
+        "languages": [
+          "p21"
+        ],
+        "configurationAttributes": {
+          "launch": {
+            "required": [
+              "program"
+            ],
+            "properties": {
+              "program": {
+                "type": "string",
+                "description": "The program to run: a .p21 file, or the folder of a program in several files.",
+                "default": "${workspaceFolder}/main.p21"
+              },
+              "args": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Arguments for the program.",
+                "default": []
+              },
+              "cwd": {
+                "type": "string",
+                "description": "The folder where the program runs. By default, the one it is in.",
+                "default": "${workspaceFolder}"
+              },
+              "env": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "description": "Environment variables to add. With null, the variable is removed.",
+                "default": {}
+              },
+              "stopOnEntry": {
+                "type": "boolean",
+                "description": "Stop at the first line of the program.",
+                "default": false
+              }
+            }
+          }
+        },
+        "initialConfigurations": [
+          {
+            "type": "p21",
+            "request": "launch",
+            "name": "Pinto21",
+            "program": "${workspaceFolder}/main.p21"
+          }
+        ],
+        "configurationSnippets": [
+          {
+            "label": "Pinto21: Launch",
+            "description": "Run a program in the debugger",
+            "body": {
+              "type": "p21",
+              "request": "launch",
+              "name": "${1:Pinto21}",
+              "program": "^\"\\${workspaceFolder}/${2:main.p21}\""
+            }
+          }
+        ]
+      }
+    ]
   },
   "dependencies": {
     "vscode-languageclient": "9.0.1"

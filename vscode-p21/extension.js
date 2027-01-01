@@ -39,6 +39,40 @@ async function start(context) {
     }
 }
 
+// A file of a package does not run by itself: the program is the nearest main.p21 above it.
+function programOf(file) {
+    const first = fs.readFileSync(file, "utf8").match(/^\s*package\s+([\w.]+)/m);
+    if (!first || first[1] === "p21") return file;
+    for (let dir = path.dirname(file); ; dir = path.dirname(dir)) {
+        const main = path.join(dir, "main.p21");
+        if (main !== file && fs.existsSync(main)) return main;
+        if (dir === path.dirname(dir)) return file;
+    }
+}
+
+const debugConfigurations = {
+    resolveDebugConfiguration(folder, config) {
+        if (config.type || config.request || config.name) return config;
+        const ed = vscode.window.activeTextEditor;
+        if (!ed || ed.document.languageId !== "p21") return undefined;
+        return { type: "p21", request: "launch", name: "Pinto21", program: programOf(ed.document.fileName) };
+    },
+    resolveDebugConfigurationWithSubstitutedVariables(folder, config) {
+        if (!config.program) {
+            vscode.window.showErrorMessage("Pinto21: the configuration has no \"program\".");
+            return undefined;
+        }
+        if (!config.cwd) config.cwd = path.dirname(config.program);
+        return config;
+    },
+};
+
+const debugAdapter = {
+    createDebugAdapterDescriptor() {
+        return new vscode.DebugAdapterExecutable(compiler(), ["debug"]);
+    },
+};
+
 async function activate(context) {
     context.subscriptions.push(
         vscode.commands.registerCommand("p21.runFile", async () => {
@@ -52,6 +86,19 @@ async function activate(context) {
             const dir = path.dirname(ed.document.fileName);
             term.sendText(`cd ${q(dir)} && ${q(compiler())} run ${q(path.basename(ed.document.fileName))}`);
         }),
+        vscode.commands.registerCommand("p21.debugFile", () => {
+            const ed = vscode.window.activeTextEditor;
+            if (!ed || ed.document.languageId !== "p21") return;
+            const program = programOf(ed.document.fileName);
+            vscode.debug.startDebugging(vscode.workspace.getWorkspaceFolder(ed.document.uri), {
+                type: "p21",
+                request: "launch",
+                name: path.basename(program),
+                program,
+            });
+        }),
+        vscode.debug.registerDebugConfigurationProvider("p21", debugConfigurations),
+        vscode.debug.registerDebugAdapterDescriptorFactory("p21", debugAdapter),
         vscode.commands.registerCommand("p21.restartServer", async () => {
             if (client) await client.stop();
             await start(context);
